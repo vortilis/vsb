@@ -13,6 +13,12 @@ version and signs them:
 - `oci://ghcr.io/vortilis/charts/vorpilot-agent`
 - `oci://ghcr.io/vortilis/charts/vorpilot-rbac-bootstrap`
 
+The charts are also listed in the chart repository at
+`https://vortilis.github.io/charts`:
+
+    helm repo add vorpilot https://vortilis.github.io/charts
+    helm install vorpilot vorpilot/vorpilot-server --version <version>
+
 Server CE, the open-source build, is released separately under the same
 version.
 
