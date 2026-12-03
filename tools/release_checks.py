@@ -71,6 +71,8 @@ THIRD_PARTY = "third-party-images.txt"
 PUBLISHED_CHANNELS = ("release",)
 # Published as oci://<registry>/charts/<name>, versioned with the release tag.
 CHARTS = ("vorpilot-server", "vorpilot-agent", "vorpilot-rbac-bootstrap")
+# Operator scripts published as files of the release, for the hub of its version.
+SCRIPTS = ("add-direct-clusters.sh",)
 
 
 class CheckError(Exception):
@@ -88,7 +90,8 @@ def chart_package(name: str, tag: str) -> str:
 def artifact_names(platforms: list[str], tag: str) -> list[str]:
     """Every artifact of a release besides checksums.txt itself."""
     return sorted([scout_binary(p, scout) for scout in SCOUTS for p in platforms]
-                  + [chart_package(c, tag) for c in CHARTS] + list(BUNDLES.values()) + [RECORD, THIRD_PARTY])
+                  + [chart_package(c, tag) for c in CHARTS] + list(BUNDLES.values()) + list(SCRIPTS)
+                  + [RECORD, THIRD_PARTY])
 
 
 def content_markers(endpoints: dict, other_tiers: tuple = ()) -> tuple[dict, dict]:

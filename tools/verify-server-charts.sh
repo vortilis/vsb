@@ -6,7 +6,8 @@
 #
 # For each chart package of the release:
 #   1. name, version and appVersion are the release tag — bundled subcharts too;
-#   2. helm lint, then helm template with default values: the release's own
+#   2. helm lint, then helm template with default values (plus the values a
+#      chart requires): the release's own
 #      images render as exactly <registry>/<name>:<tag>, and the server chart
 #      names no edition image of another release (<name>-ce).
 # Copies the checked packages to <dir>/charts/ for publish-server-release.sh.
@@ -55,7 +56,8 @@ for chart in "${CHARTS[@]}"; do
     vorpilot-server)
       expect=(--image "$REGISTRY/vorpilot-scout" --image "$REGISTRY/vorpilot-frontend"
               --absent "$REGISTRY/vorpilot-scout-ce" --absent "$REGISTRY/vorpilot-frontend-ce")
-      values=() ;;
+      # The admin groups have no default; any name renders the same images.
+      values=(--set-string scout.config.adminGroups=admins) ;;
     vorpilot-agent)
       expect=(--image "$REGISTRY/vorpilot-scout")
       values=("${AGENT_VALUES[@]}") ;;
