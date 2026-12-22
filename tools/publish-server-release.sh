@@ -25,14 +25,14 @@
 # Charts have no `latest`: Helm resolves the newest version itself.
 # Writes images.txt (these images, the charts and the third-party images, by
 # digest) and digests.env (SCOUT_DIGEST=…, FRONTEND_DIGEST=…,
-# SERVER_CHART_DIGEST=…, AGENT_CHART_DIGEST=…, RBAC_BOOTSTRAP_CHART_DIGEST=…)
-# for attestation.
+# SERVER_CHART_DIGEST=…, AGENT_CHART_DIGEST=…, RBAC_BOOTSTRAP_CHART_DIGEST=…,
+# CRDS_CHART_DIGEST=…) for attestation.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 CHECKS="$SCRIPT_DIR/release_checks.py"
 OIDC_ISSUER="https://token.actions.githubusercontent.com"
-CHARTS=(vorpilot-server vorpilot-agent vorpilot-rbac-bootstrap)
+CHARTS=(vorpilot-server vorpilot-agent vorpilot-rbac-bootstrap vorpilot-crds)
 
 usage() {
   echo "Usage: publish-server-release.sh --dir DIR --tag TAG --registry HOST/NAMESPACE --identity URL"

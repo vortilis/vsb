@@ -70,7 +70,7 @@ CHECKSUMS = "checksums.txt"
 THIRD_PARTY = "third-party-images.txt"
 PUBLISHED_CHANNELS = ("release",)
 # Published as oci://<registry>/charts/<name>, versioned with the release tag.
-CHARTS = ("vorpilot-server", "vorpilot-agent", "vorpilot-rbac-bootstrap")
+CHARTS = ("vorpilot-server", "vorpilot-agent", "vorpilot-rbac-bootstrap", "vorpilot-crds")
 # Operator scripts published as files of the release, for the hub of its version.
 SCRIPTS = ("add-direct-clusters.sh",)
 

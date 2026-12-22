@@ -15,7 +15,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 CHECKS="$SCRIPT_DIR/release_checks.py"
-CHARTS=(vorpilot-server vorpilot-agent vorpilot-rbac-bootstrap)
+CHARTS=(vorpilot-server vorpilot-agent vorpilot-rbac-bootstrap vorpilot-crds)
 
 usage() {
   echo "Usage: verify-server-charts.sh --artifacts DIR --dir DIR --tag TAG --registry HOST/NAMESPACE"

@@ -12,6 +12,7 @@ version and signs them:
 - `oci://ghcr.io/vortilis/charts/vorpilot-server`
 - `oci://ghcr.io/vortilis/charts/vorpilot-agent`
 - `oci://ghcr.io/vortilis/charts/vorpilot-rbac-bootstrap`
+- `oci://ghcr.io/vortilis/charts/vorpilot-crds`
 
 The charts are also listed in the chart repository at
 `https://vortilis.github.io/charts`:

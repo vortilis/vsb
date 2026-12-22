@@ -141,6 +141,7 @@ jobs:
       SERVER_CHART_DIGEST: ${{ steps.publish.outputs.SERVER_CHART_DIGEST }}
       AGENT_CHART_DIGEST: ${{ steps.publish.outputs.AGENT_CHART_DIGEST }}
       RBAC_BOOTSTRAP_CHART_DIGEST: ${{ steps.publish.outputs.RBAC_BOOTSTRAP_CHART_DIGEST }}
+      CRDS_CHART_DIGEST: ${{ steps.publish.outputs.CRDS_CHART_DIGEST }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -203,6 +204,7 @@ jobs:
           - { subject: charts/vorpilot-server, digest: SERVER_CHART_DIGEST }
           - { subject: charts/vorpilot-agent, digest: AGENT_CHART_DIGEST }
           - { subject: charts/vorpilot-rbac-bootstrap, digest: RBAC_BOOTSTRAP_CHART_DIGEST }
+          - { subject: charts/vorpilot-crds, digest: CRDS_CHART_DIGEST }
     steps:
       - name: Refuse a missing digest
         env:
@@ -299,6 +301,6 @@ jobs:
           mkdir -p work/charts
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir work/charts --pattern 'vorpilot-*.tgz'
           base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG"
-          for chart in vorpilot-server vorpilot-agent vorpilot-rbac-bootstrap; do
+          for chart in vorpilot-server vorpilot-agent vorpilot-rbac-bootstrap vorpilot-crds; do
             tools/publish-chart-index.sh "work/charts/$chart-${RELEASE_TAG#v}.tgz" "$base"
           done
