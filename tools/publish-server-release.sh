@@ -23,6 +23,8 @@
 #   2. helm push to oci://<registry>/charts, re-read the remote digest;
 #   3. sign keyless and verify, as for the images.
 # Charts have no `latest`: Helm resolves the newest version itself.
+# Every write to the registry (copy, push, signature) is tried up to three times:
+# GHCR refuses one now and then, and each is safe to repeat.
 # Writes images.txt (these images, the charts and the third-party images, by
 # digest) and digests.env (SCOUT_DIGEST=…, FRONTEND_DIGEST=…,
 # SERVER_CHART_DIGEST=…, AGENT_CHART_DIGEST=…, RBAC_BOOTSTRAP_CHART_DIGEST=…,
@@ -73,6 +75,22 @@ trap 'rm -rf "$TMP_ROOT"' EXIT INT TERM
 
 rc() { regctl --verbosity error "$@"; }
 
+# GHCR now and then refuses a write it should take: "unknown blob" for a layer
+# it was just sent, or a tag on a manifest it "does not find" right after the
+# push. Every write here is safe to repeat (the same bytes give the same digest;
+# a signature that did land is only joined by a second one), so it is tried
+# again, at most three times; the read-back after it still decides.
+# RETRY_PAUSE (seconds, default 20) grows with each attempt.
+retry() {
+  local attempt
+  for attempt in 1 2 3; do
+    "$@" && return 0
+    [ "$attempt" -lt 3 ] || { echo "   ✗ $1 ${2:-} failed three times" >&2; return 1; }
+    echo "   ! $1 ${2:-} failed (attempt $attempt of 3), trying again" >&2
+    sleep $((attempt * ${RETRY_PAUSE:-20}))
+  done
+}
+
 # Prints the digest, or nothing when the registry says the tag does not exist.
 # Runs in a command substitution, where die only ends the subshell — every
 # caller must `|| exit` on it, or an unclear answer would read as "absent".
@@ -120,7 +138,7 @@ while read -r component name digest; do
   elif [ -n "$existing" ]; then
     die "$reference already holds $existing, this build is $digest — a published version is never overwritten"
   else
-    rc image copy "ocidir://$DIR/$component:$TAG" "$reference" </dev/null >/dev/null
+    retry rc image copy "ocidir://$DIR/$component:$TAG" "$reference" </dev/null >/dev/null
     copied="$(remote_digest "$reference")" || exit 2
     [ "$copied" = "$digest" ] || die "$reference reads back as ${copied:-nothing}, expected $digest"
     echo "   ↑ $reference  $digest"
@@ -129,7 +147,7 @@ while read -r component name digest; do
   if cosign_verify "$pinned" </dev/null; then
     echo "   = $pinned already signed by this workflow"
   else
-    cosign sign --yes --recursive "$pinned" </dev/null
+    retry cosign sign --yes --recursive "$pinned" </dev/null
     cosign_verify "$pinned" </dev/null || { cat "$TMP_ROOT/verify.out" >&2; die "signature on $pinned does not verify"; }
     echo "   ✓ $pinned signed and verified"
   fi
@@ -140,7 +158,7 @@ while read -r component name digest; do
     current="$(latest_version "$REGISTRY/$name:latest")" || exit 2
     newest="$(printf '%s\n%s\n' "$current" "$TAG" | sed '/^$/d' | sort -V | tail -1)"
     if [ "$newest" = "$TAG" ] && [ "$current" != "$TAG" ]; then
-      rc image copy "$pinned" "$REGISTRY/$name:latest" </dev/null >/dev/null
+      retry rc image copy "$pinned" "$REGISTRY/$name:latest" </dev/null >/dev/null
       echo "   → $REGISTRY/$name:latest now $TAG (was ${current:-unset})"
     else
       echo "   = $REGISTRY/$name:latest stays ${current} (not older than $TAG)"
@@ -169,7 +187,7 @@ for chart in "${CHARTS[@]}"; do
     digest="$existing"
     echo "   = $reference already holds this package"
   else
-    helm push "$package" "oci://$REGISTRY/charts" </dev/null >/dev/null
+    retry helm push "$package" "oci://$REGISTRY/charts" </dev/null >/dev/null
     digest="$(remote_digest "$reference")" || exit 2
     [ -n "$digest" ] || die "$reference not found after the push"
     held="$(remote_layers "$reference")" || die "cannot read the layers of $reference"
@@ -181,7 +199,7 @@ for chart in "${CHARTS[@]}"; do
   if cosign_verify "$pinned" </dev/null; then
     echo "   = $pinned already signed by this workflow"
   else
-    cosign sign --yes "$pinned" </dev/null
+    retry cosign sign --yes "$pinned" </dev/null
     cosign_verify "$pinned" </dev/null || { cat "$TMP_ROOT/verify.out" >&2; die "signature on $pinned does not verify"; }
     echo "   ✓ $pinned signed and verified"
   fi
