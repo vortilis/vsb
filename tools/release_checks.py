@@ -43,11 +43,11 @@ REF_NAME = "org.opencontainers.image.ref.name"
 VERSION_LABEL = "org.opencontainers.image.version"
 SPDX_PREDICATE = "https://spdx.dev/Document"
 
-# Every published Server Standard / Pro build talks to these endpoints; a build
-# that lacks them was made for something else.
+# Every published Server Standard / Pro build talks to this endpoint, and its web UI
+# names the production tier; a build that lacks them was made for something else.
 PRODUCTION_MARKERS = {
     "scout": "https://api.vortilis.com/license",
-    "frontend": "https://lic.vortilis.com",
+    "frontend": "vorpilot-tier:production",
 }
 
 # Image components: the Scout binaries, then the web UI bundles.
@@ -94,10 +94,10 @@ def artifact_names(platforms: list[str], tag: str) -> list[str]:
                   + [RECORD, THIRD_PARTY])
 
 
-def content_markers(endpoints: dict, other_tiers: tuple = ()) -> tuple[dict, dict]:
+def content_markers(tier: dict, other_tiers: tuple = ()) -> tuple[dict, dict]:
     """(required, forbidden) markers per component for a build of the tier whose
-    licensing endpoints are given: its own tier's endpoint and no other tier's."""
-    required = {"scout": (endpoints["scout"],), "frontend": (endpoints["frontend"],)}
+    markers are given: its own and no other tier's."""
+    required = {"scout": (tier["scout"],), "frontend": (tier["frontend"],)}
     forbidden = {"scout": tuple(markers["scout"] for markers in other_tiers),
                  "frontend": tuple(markers["frontend"] for markers in other_tiers)}
     return required, forbidden
